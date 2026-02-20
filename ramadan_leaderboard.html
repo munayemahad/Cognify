@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDF Ramadan 2026 · Call Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg:        #06090f;
+    --bg2:       #0b1018;
+    --card:      #0d1520;
+    --border:    #172030;
+    --teal:      #1a9a7a;
+    --teal-light:#22c49a;
+    --teal-dim:  rgba(26,154,122,0.15);
+    --gold:      #d4a843;
+    --gold-light:#f0c860;
+    --gold-dim:  rgba(212,168,67,0.12);
+    --silver:    #a8bcd0;
+    --bronze:    #c47a40;
+    --text:      #dce8f0;
+    --muted:     #3d5570;
+    --dim:       #1e3048;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    padding-bottom: 80px;
+    overflow-x: hidden;
+  }
+
+  /* ── STARS BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 12%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 72% 8%,  rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 43% 22%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 88% 18%, rgba(255,255,255,0.35) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 5%,  rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 15%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5%  30%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 95% 35%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 3%,  rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 80% 6%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(ellipse 100% 50% at 50% 0%, rgba(26,154,122,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(212,168,67,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(6,9,15,0.88);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* SVG crescent + star logo inline */
+  .hdf-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .hdf-logo svg { width: 28px; height: 28px; }
+
+  .hdf-logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .hdf-logo-text span { color: var(--teal-light); }
+
+  .upload-btn {
+    background: var(--teal-dim);
+    border: 1px solid rgba(26,154,122,0.35);
+    color: var(--teal-light);
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    padding: 8px 16px;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .upload-btn:hover { background: rgba(26,154,122,0.25); }
+  #csvInput { display: none; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 52px 20px 36px;
+  }
+
+  /* Mosque silhouette SVG */
+  .mosque-wrap {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 24px;
+    opacity: 0.18;
+  }
+
+  .ramadan-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(212,168,67,0.06));
+    border: 1px solid rgba(212,168,67,0.3);
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(34px, 7vw, 60px);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -2px;
+    margin-bottom: 6px;
+  }
+
+  .hero h1 .accent {
+    background: linear-gradient(135deg, var(--teal-light) 30%, var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 10px;
+    letter-spacing: 0.3px;
+  }
+
+  /* crescent + moon decoration */
+  .crescent-deco {
+    position: absolute;
+    top: 40px; right: 32px;
+    opacity: 0.25;
+  }
+
+  /* ── TOGGLE ── */
+  .toggle-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+    position: relative; z-index: 1;
+  }
+
+  .toggle {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px;
+  }
+
+  .toggle-btn {
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 22px;
+    border-radius: 100px;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    background: none;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: linear-gradient(135deg, rgba(26,154,122,0.25), rgba(26,154,122,0.1));
+    color: var(--teal-light);
+    border: 1px solid rgba(26,154,122,0.3);
+  }
+
+  /* ── DAY TABS ── */
+  .day-tabs-wrap {
+    overflow-x: auto;
+    padding: 0 20px 14px;
+    scrollbar-width: none;
+    position: relative; z-index: 1;
+  }
+  .day-tabs-wrap::-webkit-scrollbar { display: none; }
+
+  .day-tabs {
+    display: flex;
+    gap: 8px;
+    min-width: max-content;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .day-tab {
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .day-tab:hover { border-color: var(--dim); color: var(--text); }
+  .day-tab.active {
+    background: linear-gradient(135deg, rgba(26,154,122,0.2), rgba(26,154,122,0.08));
+    border-color: rgba(26,154,122,0.4);
+    color: var(--teal-light);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative; z-index: 1;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .ldot { width: 9px; height: 9px; border-radius: 3px; }
+  .ldot.in  { background: var(--teal-light); }
+  .ldot.out { background: var(--gold-light); }
+
+  /* ── CARD ── */
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+
+  .card {
+    display: grid;
+    grid-template-columns: 64px 1fr 80px 80px;
+    align-items: center;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #0d1520 0%, #090e18 100%);
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .card:hover { transform: translateY(-1px); }
+
+  .card.r1 { border-color: rgba(212,168,67,0.35); }
+  .card.r2 { border-color: rgba(168,188,208,0.2); }
+  .card.r3 { border-color: rgba(196,122,64,0.2); }
+
+  /* left glow bar */
+  .card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+  .r1::before { background: linear-gradient(180deg, var(--gold-light), var(--gold)); box-shadow: 0 0 16px rgba(212,168,67,0.5); }
+  .r2::before { background: linear-gradient(180deg, #c8d8e8, #8aA0b8); }
+  .r3::before { background: linear-gradient(180deg, #d48050, #a05820); }
+  .r4::before, .r5::before, .r6::before { background: var(--border); }
+
+  .rank-sec {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 22px 0; border-right: 1px solid var(--border);
+  }
+  .rnum { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; line-height:1; }
+  .r1 .rnum { color: var(--gold-light); text-shadow: 0 0 20px rgba(212,168,67,0.5); }
+  .r2 .rnum { color: var(--silver); }
+  .r3 .rnum { color: var(--bronze); }
+  .r4 .rnum, .r5 .rnum, .r6 .rnum { color: var(--dim); }
+  .ricon { font-size: 13px; margin-top: 2px; }
+
+  .name-sec { padding: 20px 18px; border-right: 1px solid var(--border); min-width: 0; }
+  .name { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tlabel { font-size:11px; color:var(--muted); margin-top:3px; }
+  .tnum { font-size:26px; font-weight:600; color:var(--text); line-height:1.1; }
+
+  .stat-cell {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:20px 10px; border-right:1px solid var(--border); gap:3px;
+  }
+  .stat-cell:last-child { border-right:none; }
+
+  .sbar-wrap { width:44px; height:3px; background:var(--border); border-radius:2px; overflow:hidden; margin-bottom:5px; }
+  .sbar { height:100%; border-radius:2px; }
+  .sbar.in  { background: var(--teal-light); }
+  .sbar.out { background: var(--gold-light); }
+
+  .snum { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; line-height:1; }
+  .snum.in  { color: var(--teal-light); }
+  .snum.out { color: var(--gold-light); }
+  .snum.na  { color: var(--dim); font-size:18px; }
+  .slabel { font-size:10px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-top:1px; }
+
+  .r1 .snum.out { text-shadow: 0 0 14px rgba(212,168,67,0.4); }
+  .r1 .snum.in  { text-shadow: 0 0 14px rgba(26,154,122,0.4); }
+
+  /* ── CUMULATIVE ── */
+  .cum-table { display:flex; flex-direction:column; gap:10px; }
+
+  .cum-card {
+    display:grid; grid-template-columns:64px 1fr 70px 70px 70px;
+    align-items:center; border-radius:16px; overflow:hidden; position:relative;
+    border:1px solid var(--border);
+    background:linear-gradient(135deg, #0d1520 0%, #090e18 100%);
+    transition:border-color 0.2s;
+  }
+  .cum-card:hover { border-color: var(--dim); }
+  .cum-card.r1 { border-color:rgba(212,168,67,0.35); }
+  .cum-card.r2 { border-color:rgba(168,188,208,0.2); }
+  .cum-card.r3 { border-color:rgba(196,122,64,0.2); }
+  .cum-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; }
+  .cum-card.r1::before { background:linear-gradient(180deg,var(--gold-light),var(--gold)); box-shadow:0 0 16px rgba(212,168,67,0.5); }
+  .cum-card.r2::before { background:linear-gradient(180deg,#c8d8e8,#8aa0b8); }
+  .cum-card.r3::before { background:linear-gradient(180deg,#d48050,#a05820); }
+  .cum-card.r4::before, .cum-card.r5::before, .cum-card.r6::before { background:var(--border); }
+
+  .cum-stat { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 8px; border-right:1px solid var(--border); gap:2px; }
+  .cum-stat:last-child { border-right:none; }
+  .cum-val { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; }
+  .cum-val.total { color:var(--text); }
+  .cum-val.in    { color:var(--teal-light); }
+  .cum-val.out   { color:var(--gold-light); }
+  .cum-lbl { font-size:10px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
+
+  /* ── SECTIONS ── */
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* ── DAY HEADER ── */
+  .day-header { display:flex; align-items:baseline; gap:10px; margin-bottom:20px; }
+  .day-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:var(--text); }
+  .day-sub { font-size:13px; color:var(--muted); }
+
+  /* ── EMPTY ── */
+  .empty { text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty .eicon { font-size:36px; margin-bottom:12px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    position: relative; z-index: 1;
+  }
+  .footer span { color: var(--teal); }
+
+  /* ── ANIM ── */
+  @keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+  .fadein { opacity:0; transform:translateY(14px); animation:fadeUp 0.45s ease forwards; }
+
+  /* ── DIVIDER ── */
+  .gold-divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 20px auto;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="hdf-logo">
+    <!-- HDF Crescent + Star -->
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 4C9.373 4 4 9.373 4 16C4 22.627 9.373 28 16 28C18.5 28 20.8 27.27 22.72 26C19.2 25.1 16.5 21.87 16.5 18C16.5 14.13 19.2 10.9 22.72 10C20.8 8.73 18.5 8 16 8C11.582 8 8 11.582 8 16C8 20.418 11.582 24 16 24" stroke="#22c49a" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="24" cy="9" r="2" fill="#d4a843"/>
+    </svg>
+    <div class="hdf-logo-text">HDF <span>Ramadan</span> 2026</div>
+  </div>
+  <label class="upload-btn" for="csvInput">+ Add Day</label>
+  <input type="file" id="csvInput" accept=".csv">
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <!-- Crescent decoration -->
+  <div class="crescent-deco">
+    <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+      <path d="M40 10C23.431 10 10 23.431 10 40C10 56.569 23.431 70 40 70C47 70 53.4 67.6 58.4 63.5C48.8 61.8 41.5 53.4 41.5 43.5C41.5 33.6 48.8 25.2 58.4 23.5C53.4 19.4 47 17 40 17" stroke="#d4a843" stroke-width="1.5"/>
+      <circle cx="65" cy="20" r="3" fill="#d4a843" opacity="0.7"/>
+      <circle cx="72" cy="30" r="1.5" fill="#d4a843" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <div class="ramadan-pill">☪️ &nbsp;Ramadan 1446H · 2026</div>
+  <h1>Team <span class="accent">Leaderboard</span></h1>
+  <p class="hero-sub">Human Development Fund &nbsp;·&nbsp; Daily Call Stats</p>
+  <div class="gold-divider"></div>
+</div>
+
+<!-- TOGGLE -->
+<div class="toggle-wrap">
+  <div class="toggle">
+    <button class="toggle-btn active" onclick="switchView('daily')">Daily</button>
+    <button class="toggle-btn" onclick="switchView('cumulative')">All of Ramadan</button>
+  </div>
+</div>
+
+<!-- DAILY VIEW -->
+<div id="dailyView" class="section active">
+  <div class="day-tabs-wrap">
+    <div class="day-tabs" id="dayTabs"></div>
+  </div>
+  <div class="main">
+    <div class="legend">
+      <div class="legend-item"><div class="ldot in"></div> Inbound</div>
+      <div class="legend-item"><div class="ldot out"></div> Outbound</div>
+    </div>
+    <div id="dailyContent"></div>
+  </div>
+</div>
+
+<!-- CUMULATIVE VIEW -->
+<div id="cumulativeView" class="section">
+  <div class="main">
+    <div class="legend" style="margin-top:8px">
+      <div class="legend-item"><div class="ldot in"></div> Inbound</div>
+      <div class="legend-item"><div class="ldot out"></div> Outbound</div>
+    </div>
+    <div id="cumContent"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>🌙 &nbsp;May this Ramadan be full of barakah &nbsp;·&nbsp; <span>hdfund.org</span></p>
+</div>
+
+<script>
+const allDays = [];
+let activeDayIdx = 0;
+const medals = ['🥇','🥈','🥉'];
+const rankClasses = ['r1','r2','r3','r4','r5','r6'];
+const rankClass = i => rankClasses[i] || 'r6';
+
+function seed() {
+  allDays.push({
+    date: '2026-02-18', label: 'Wed, Feb 18', ramadanDay: 1,
+    users: [
+      { name:'Zaynah Jadallah',    total:43, inbound:7,  outbound:36 },
+      { name:'Noor Khalid',        total:42, inbound:2,  outbound:40 },
+      { name:'Munayem Ahad',       total:4,  inbound:4,  outbound:0  },
+      { name:'Feza Ali',           total:3,  inbound:0,  outbound:3  },
+      { name:'Urooj Ashraf',       total:3,  inbound:2,  outbound:1  },
+    ]
+  });
+  allDays.push({
+    date: '2026-02-19', label: 'Thu, Feb 19', ramadanDay: 2,
+    users: [
+      { name:'Zaynah Jadallah',    total:42, inbound:10, outbound:32 },
+      { name:'Nuradin Abdirahman', total:41, inbound:0,  outbound:41 },
+      { name:'Noor Khalid',        total:39, inbound:7,  outbound:32 },
+      { name:'Urooj Ashraf',       total:6,  inbound:4,  outbound:2  },
+      { name:'Munayem Ahad',       total:3,  inbound:3,  outbound:0  },
+    ]
+  });
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.trim());
+  return lines.slice(1).map(line => {
+    const vals = line.split(',');
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (vals[i] || '').trim());
+    return obj;
+  });
+}
+
+function processCSV(text) {
+  const rows = parseCSV(text);
+  const users = {};
+  let date = '';
+  rows.forEach(r => {
+    if (!r.name) return;
+    if (!date && r.date) date = r.date;
+    if (!users[r.name]) users[r.name] = { name:r.name, total:0, inbound:0, outbound:0 };
+    users[r.name].total    += parseInt(r.all_calls) || 0;
+    users[r.name].inbound  += parseInt(r.inbound_calls) || 0;
+    users[r.name].outbound += parseInt(r.outbound_calls) || 0;
+  });
+  const sorted = Object.values(users).sort((a,b) => b.total - a.total);
+  const existing = allDays.findIndex(d => d.date === date);
+  const d = new Date(date + 'T12:00:00');
+  const label = d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  if (existing !== -1) {
+    allDays[existing].users = sorted;
+    activeDayIdx = existing;
+  } else {
+    allDays.push({ date, label, ramadanDay: allDays.length + 1, users: sorted });
+    allDays.sort((a,b) => a.date.localeCompare(b.date));
+    allDays.forEach((day, i) => day.ramadanDay = i + 1);
+    activeDayIdx = allDays.findIndex(d => d.date === date);
+  }
+  render();
+}
+
+function buildCard(u, i, maxIn, maxOut) {
+  const rc = rankClass(i);
+  const medal = i < 3 ? medals[i] : `<span style="opacity:0.12;font-size:11px">—</span>`;
+  const inPct  = maxIn  > 0 ? Math.round((u.inbound  / maxIn)  * 100) : 0;
+  const outPct = maxOut > 0 ? Math.round((u.outbound / maxOut) * 100) : 0;
+  const inVal  = `<div class="snum in">${u.inbound}</div>`;
+  const outVal = `<div class="snum out">${u.outbound}</div>`;
+  return `<div class="card ${rc} fadein" style="animation-delay:${0.05+i*0.07}s">
+    <div class="rank-sec"><div class="rnum">${i+1}</div><div class="ricon">${medal}</div></div>
+    <div class="name-sec">
+      <div class="name">${u.name}</div>
+      <div class="tlabel">Total calls</div>
+      <div class="tnum">${u.total}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="sbar-wrap"><div class="sbar in" style="width:${inPct}%"></div></div>
+      ${inVal}<div class="slabel">Inbound</div>
+    </div>
+    <div class="stat-cell">
+      <div class="sbar-wrap"><div class="sbar out" style="width:${outPct}%"></div></div>
+      ${outVal}<div class="slabel">Outbound</div>
+    </div>
+  </div>`;
+}
+
+function buildCumulative() {
+  const totals = {};
+  allDays.forEach(day => {
+    day.users.forEach(u => {
+      if (!totals[u.name]) totals[u.name] = { name:u.name, total:0, inbound:0, outbound:0 };
+      totals[u.name].total    += u.total;
+      totals[u.name].inbound  += u.inbound;
+      totals[u.name].outbound += u.outbound;
+    });
+  });
+  const sorted = Object.values(totals).sort((a,b) => b.total - a.total);
+  const maxOut = Math.max(...sorted.map(u => u.outbound), 1);
+  const maxIn  = Math.max(...sorted.map(u => u.inbound), 1);
+  const crown = sorted[0]?.name;
+  let html = `<div class="cum-table">`;
+  sorted.forEach((u, i) => {
+    const rc = rankClass(i);
+    const medal = i < 3 ? medals[i] : `<span style="opacity:0.12;font-size:11px">—</span>`;
+    const crownBadge = u.name === crown ? ' 👑' : '';
+    const outPct = Math.round((u.outbound / maxOut) * 100);
+    const inPct  = Math.round((u.inbound  / maxIn)  * 100);
+    html += `<div class="cum-card ${rc} fadein" style="animation-delay:${0.05+i*0.07}s">
+      <div class="rank-sec"><div class="rnum">${i+1}</div><div class="ricon">${medal}</div></div>
+      <div class="name-sec">
+        <div class="name">${u.name}${crownBadge}</div>
+        <div class="tlabel">Ramadan total</div>
+        <div class="tnum">${u.total}</div>
+      </div>
+      <div class="cum-stat"><div class="cum-val in">${u.inbound}</div><div class="cum-lbl">Inbound</div></div>
+      <div class="cum-stat"><div class="cum-val out">${u.outbound}</div><div class="cum-lbl">Outbound</div></div>
+    </div>`;
+  });
+  html += `</div><p style="text-align:center;margin-top:20px;font-size:12px;color:var(--muted);">
+    ${allDays.length} day${allDays.length !== 1 ? 's' : ''} of Ramadan tracked &nbsp;·&nbsp; ☪️ 1446H
+  </p>`;
+  return html;
+}
+
+function render() {
+  // Tabs
+  document.getElementById('dayTabs').innerHTML = allDays.map((day, i) =>
+    `<button class="day-tab ${i===activeDayIdx?'active':''}" onclick="switchDay(${i})">
+      Day ${day.ramadanDay} &nbsp;·&nbsp; ${day.label}
+    </button>`).join('');
+
+  // Daily
+  const day = allDays[activeDayIdx];
+  if (!day) {
+    document.getElementById('dailyContent').innerHTML =
+      `<div class="empty"><div class="eicon">📋</div><p>Click "+ Add Day" to upload today's CSV.</p></div>`;
+  } else {
+    const maxIn  = Math.max(...day.users.map(u => u.inbound), 1);
+    const maxOut = Math.max(...day.users.map(u => u.outbound), 1);
+    let html = `<div class="day-header fadein">
+      <div class="day-title">Day ${day.ramadanDay}</div>
+      <div class="day-sub">${day.label}</div>
+    </div><div class="cards">`;
+    day.users.forEach((u, i) => { html += buildCard(u, i, maxIn, maxOut); });
+    html += `</div>`;
+    document.getElementById('dailyContent').innerHTML = html;
+  }
+
+  // Cumulative
+  document.getElementById('cumContent').innerHTML = allDays.length
+    ? buildCumulative()
+    : `<div class="empty"><div class="eicon">📊</div><p>No data yet.</p></div>`;
+}
+
+function switchDay(i) { activeDayIdx = i; render(); }
+
+function switchView(v) {
+  document.getElementById('dailyView').classList.toggle('active', v==='daily');
+  document.getElementById('cumulativeView').classList.toggle('active', v==='cumulative');
+  document.querySelectorAll('.toggle-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', (i===0 && v==='daily') || (i===1 && v==='cumulative'));
+  });
+}
+
+document.getElementById('csvInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { processCSV(ev.target.result); e.target.value = ''; };
+  reader.readAsText(file);
+});
+
+seed();
+activeDayIdx = allDays.length - 1;
+render();
+</script>
+</body>
+</html>
